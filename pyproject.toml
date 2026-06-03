@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trulens-starter"
+version = "0.1.0"
+description = "TruLens evaluation starter for tool-calling LangGraph agents with swappable LLM providers."
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = { file = "LICENSE" }
+authors = [{ name = "Sunil P." }]
+
+# Core deps — always installed.
+# Tight upper bounds keep pip's resolver from exploring too many combinations
+# (LangChain 1.0 was just released, so the version space is large).
+dependencies = [
+    "trulens-core~=2.8.0",
+    "trulens-apps-langgraph~=2.8.0",
+    "trulens-dashboard~=2.8.0",
+    "trulens-otel-semconv~=2.8.0",
+    "langgraph>=1.0.0,<2.0",
+    "langchain>=1.0.0,<2.0",
+    "langchain-core>=1.0.0,<2.0",
+    "python-dotenv>=1.0.0,<2.0",
+    "pydantic>=2.0,<3.0",
+]
+
+# Pick ONE that matches your TRULENS_PROVIDER. Multiple may coexist.
+[project.optional-dependencies]
+openai = [
+    "trulens-providers-openai~=2.8.0",
+    "langchain-openai>=1.0.0,<2.0",
+]
+litellm = [
+    "trulens-providers-litellm~=2.8.0",
+    "langchain-litellm>=0.2.0,<1.0",
+]
+bedrock = [
+    "trulens-providers-bedrock~=2.8.0",
+    "langchain-aws>=1.0.0,<2.0",
+]
+cortex = [
+    # Snowflake Cortex is only supported on Python < 3.13 (per TruLens upstream constraint).
+    "trulens-providers-cortex~=2.8.0; python_version < '3.13'",
+    "langchain-snowflake>=0.2.0,<1.0; python_version < '3.13'",
+]
+google = [
+    "trulens-providers-google~=2.8.0",
+    "langchain-google-genai>=3.0.0,<4.0",
+]
+ollama = [
+    "trulens-providers-huggingface~=2.8.0",
+    "langchain-ollama>=1.0.0,<2.0",
+]
+tools = [
+    "langchain-tavily>=0.2.0,<1.0",
+]
+dev = [
+    "pytest>=8.0,<9.0",
+    "ruff>=0.5,<1.0",
+]
+# Convenience: install everything.
+all = [
+    "trulens-starter[openai,litellm,bedrock,cortex,google,ollama,tools,dev]",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
